@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "813665830895",
+    "project_id": "aizo-780f7",
+    "storage_bucket": "aizo-780f7.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:813665830895:android:012b59cc32e72c988cd81a",
+        "android_client_info": {
+          "package_name": "com.aizo.aizo"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDlxBQZgcPi1Oy5AJj6cjXBcWYoq6R7rzo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

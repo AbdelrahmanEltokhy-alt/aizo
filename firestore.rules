@@ -1,0 +1,52 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isMe(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+    function isAdmin() {
+      return signedIn()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
+    }
+
+    match /users/{uid} {
+      allow read: if isMe(uid) || isAdmin();
+      // Nobody can make themselves an admin from the app.
+      allow create: if isMe(uid) && request.resource.data.isAdmin == false;
+      allow update: if isMe(uid)
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['isAdmin']);
+
+      match /cart/{item} {
+        allow read, write: if isMe(uid);
+      }
+      match /wishlist/{item} {
+        allow read, write: if isMe(uid);
+      }
+    }
+
+    match /products/{id} {
+      allow read: if signedIn();
+      allow create, delete: if isAdmin();
+      // Admins can change anything. Customers can only lower the stock (when ordering).
+      allow update: if isAdmin()
+        || (signedIn()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stock'])
+            && request.resource.data.stock >= 0
+            && request.resource.data.stock < resource.data.stock);
+    }
+
+    match /orders/{id} {
+      allow read: if isAdmin() || (signedIn() && resource.data.userId == request.auth.uid);
+      allow create: if signedIn()
+        && request.auth.token.email_verified == true
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'Placed';
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
+    }
+  }
+}
